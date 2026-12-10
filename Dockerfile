@@ -1,6 +1,10 @@
-FROM alpine:3.20
+FROM debian:12-slim
 
-RUN apk add --no-cache fortune cowsay netcat-openbsd
+ENV PATH="/usr/games:${PATH}"
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    fortune-mod fortunes-min cowsay netcat-openbsd \
+    && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app
 
