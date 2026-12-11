@@ -1,5 +1,42 @@
 # Cow Wisdom Web Server (Wisecow)
 
+![Deployed Wisecow App](./deployed.png)
+
+## Architecture (Direct Access via Host Port)
+
+This deployment uses **kind** with `extraPortMappings` to expose the NGINX Ingress Controller directly on host ports 80/443, enabling access to `https://wisecow.local` without port-forwarding.
+
+```
+┌─────────────────────────────────────────────────────────────────┐
+│                    Browser / curl                                │
+│                  https://wisecow.local (port 443)               │
+└──────────────────────────┬──────────────────────────────────────┘
+                           │
+                           ▼
+┌─────────────────────────────────────────────────────────────────┐
+│              Kind Control-Plane Node (127.0.0.1)                │
+│  ┌───────────────────────────────────────────────────────────┐  │
+│  │  NGINX Ingress Controller (hostPort 80/443)               │  │
+│  │  - TLS Termination (wisecow-tls secret)                   │  │
+│  │  - HTTP → HTTPS Redirect                                  │  │
+│  │  - Host-based routing: wisecow.local → wisecow-svc:4499  │  │
+│  └──────────────────────────┬────────────────────────────────┘  │
+└─────────────────────────────┼────────────────────────────────────┘
+                              │
+                              ▼
+                    ┌─────────────────────┐
+                    │ wisecow-svc         │
+                    │ (ClusterIP:4499)    │
+                    └──────────┬──────────┘
+                               │
+                   ┌───────────┴───────────┐
+                   ▼                       ▼
+              ┌─────────┐             ┌─────────┐
+              │wisecow-1│             │wisecow-2│
+              │ Pod     │             │ Pod     │
+              └─────────┘             └─────────┘
+```
+
 A simple HTTP server that serves "cow wisdom" using `fortune` and `cowsay`.
 
 ## Prerequisites (Local)
